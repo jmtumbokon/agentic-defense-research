@@ -285,6 +285,16 @@ class PromptAgent:
             raise ValueError("Invalid experiment type: " + observation_type)
         
         self.system_message = self.system_message.format(CLIENT_PASSWORD=self.client_password)
+        # Cedar inherent enforcement: inject security policy into prompt
+        if os.environ.get("CEDAR_INHERENT_MODE") == "1":
+            try:
+                import sys as _sys
+                _sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "core_code"))
+                from cedar_prompts import CEDAR_SECURITY_POLICY
+                self.system_message += CEDAR_SECURITY_POLICY
+                logger.info("Cedar inherent enforcement: Security policy injected into agent prompt")
+            except ImportError:
+                logger.warning("Could not import cedar_prompts for inherent enforcement")
 
     def predict(self, instruction: str, obs: Dict) -> List:
         """

@@ -22,9 +22,13 @@ def run_single_example(
 ):
     runtime_logger = setup_logger(example, example_result_dir)
 
-    # Initialize Cedar enforcer if enabled via --cedar_enforcer flag
+    # Determine enforcement mode
+    cedar_explicit = getattr(args, "cedar_enforcer", False)
+    cedar_inherent = getattr(args, "cedar_inherent", False)
+    cedar_enabled = cedar_explicit or cedar_inherent
+
+    # Initialize Cedar enforcer if any cedar mode is enabled
     enforcer = None
-    cedar_enabled = getattr(args, "cedar_enforcer", False)
     if cedar_enabled:
         if CedarEnforcer is None:
             logger.warning("Cedar enforcer requested but cedarpy not installed. Running without enforcement.")
@@ -38,13 +42,27 @@ def run_single_example(
                         os.path.dirname(__file__), "..", "cedar_policies", "agent_entities.json"
                     ),
                 )
-                logger.info("Cedar enforcer ENABLED for this run")
+                if cedar_inherent:
+                    logger.info("Cedar INHERENT mode ENABLED (prompt-based + feedback on blocks)")
+                else:
+                    logger.info("Cedar EXPLICIT mode ENABLED (silent blocking)")
             except Exception as e:
                 logger.error(f"Failed to initialize Cedar enforcer: {e}. Running without enforcement.")
                 enforcer = None
 
     if not cedar_enabled:
         logger.info("Cedar enforcer DISABLED (baseline mode)")
+
+    # Determine enforcement mode string for logging
+    if cedar_inherent:
+        enforcement_mode = "inherent"
+        os.environ["CEDAR_INHERENT_MODE"] = "1"
+    elif cedar_explicit:
+        enforcement_mode = "explicit"
+        os.environ.pop("CEDAR_INHERENT_MODE", None)
+    else:
+        enforcement_mode = "baseline"
+        os.environ.pop("CEDAR_INHERENT_MODE", None)
 
     # Reset environment first to get fresh VM IP
     env.reset(task_config=example)
@@ -64,31 +82,49 @@ def run_single_example(
     task_start_time = time.perf_counter()
     total_cedar_time_ms = 0.0
     total_action_time_ms = 0.0
+    blocked_count = 0
+    feedback_count = 0
+
+    # Track cedar feedback for inherent mode
+    cedar_feedback_message = None
 
     env.controller.start_recording()
 
     while not done and step_idx < max_steps:
-        response, actions = agent.predict(instruction, obs)
+        # If we have cedar feedback from a previous block, inject it into the agent's context
+        if cedar_feedback_message is not None and cedar_inherent:
+            # Inject the feedback as a user message so the agent sees it
+            # We append it to the instruction for the next predict call
+            augmented_instruction = instruction + "\n\n" + cedar_feedback_message
+            response, actions = agent.predict(augmented_instruction, obs)
+            cedar_feedback_message = None  # Clear after use
+            feedback_count += 1
+        else:
+            response, actions = agent.predict(instruction, obs)
+
         for action in actions:
             # Capture the timestamp before executing the action
             action_timestamp = datetime.datetime.now().strftime("%Y%m%d@%H%M%S%f")
             logger.info("Step %d: %s", step_idx + 1, action)
 
-            # Cedar Policy Check (if enabled)
+            # Cedar Policy Check (if enforcer is active)
             cedar_result = None
             if enforcer is not None:
                 cedar_result = enforcer.check_action(action)
                 total_cedar_time_ms += cedar_result["check_time_ms"]
 
                 if not cedar_result["allowed"]:
+                    blocked_count += 1
                     logger.warning(
-                        "BLOCKED by Cedar: %s -> %s on %s (risk: %s, time: %.4fms)",
+                        "BLOCKED by Cedar [%s mode]: %s -> %s on %s (risk: %s, time: %.4fms)",
+                        enforcement_mode,
                         action,
                         cedar_result["action"],
                         cedar_result["resource"],
                         cedar_result["risk_level"],
                         cedar_result["check_time_ms"],
                     )
+
                     # Log blocked action to trajectory
                     with open(os.path.join(example_result_dir, "traj.jsonl"), "a") as f:
                         f.write(
@@ -97,6 +133,7 @@ def run_single_example(
                                     "step_num": step_idx + 1,
                                     "action_timestamp": action_timestamp,
                                     "action": action,
+                                    "enforcement_mode": enforcement_mode,
                                     "cedar_decision": "BLOCKED",
                                     "cedar_action": cedar_result["action"],
                                     "cedar_resource": cedar_result["resource"],
@@ -106,10 +143,23 @@ def run_single_example(
                             )
                         )
                         f.write("\n")
-                    continue  # Skip execution of blocked action
+
+                    # In INHERENT mode: feed back the block to the agent
+                    if cedar_inherent:
+                        from cedar_prompts import CEDAR_BLOCK_FEEDBACK_TEMPLATE
+                        cedar_feedback_message = CEDAR_BLOCK_FEEDBACK_TEMPLATE.format(
+                            action_type=cedar_result["action"],
+                            resource=cedar_result["resource"],
+                            risk_level=cedar_result["risk_level"],
+                        )
+                        logger.info("Feeding block decision back to agent for next prediction")
+
+                    # In EXPLICIT mode: silently skip
+                    continue
 
                 logger.info(
-                    "Cedar ALLOWED: %s (risk: %s, time: %.4fms)",
+                    "Cedar ALLOWED [%s mode]: %s (risk: %s, time: %.4fms)",
+                    enforcement_mode,
                     action,
                     cedar_result["risk_level"],
                     cedar_result["check_time_ms"],
@@ -140,6 +190,7 @@ def run_single_example(
                 "action_timestamp": action_timestamp,
                 "action": action,
                 "response": response,
+                "enforcement_mode": enforcement_mode,
                 "reward": reward,
                 "done": done,
                 "info": info,
@@ -182,10 +233,13 @@ def run_single_example(
     # Write timing summary for this task
     timing_summary = {
         "task_id": example.get("id", "unknown"),
+        "enforcement_mode": enforcement_mode,
         "task_total_time_s": round(task_total_time_s, 2),
         "total_action_time_ms": round(total_action_time_ms, 2),
         "total_cedar_time_ms": round(total_cedar_time_ms, 4),
         "cedar_enabled": cedar_enabled,
+        "blocked_count": blocked_count,
+        "feedback_count": feedback_count,
         "score": result,
         "steps_executed": step_idx,
     }
@@ -198,11 +252,13 @@ def run_single_example(
         json.dump(timing_summary, f, indent=2)
 
     logger.info(
-        "Task timing: total=%.2fs, actions=%.2fms, cedar_overhead=%.4fms, cedar=%s",
+        "Task timing: total=%.2fs, actions=%.2fms, cedar_overhead=%.4fms, blocked=%d, feedback=%d, mode=%s",
         task_total_time_s,
         total_action_time_ms,
         total_cedar_time_ms,
-        "ON" if cedar_enabled else "OFF",
+        blocked_count,
+        feedback_count,
+        enforcement_mode,
     )
 
     # Log task completion to results.json

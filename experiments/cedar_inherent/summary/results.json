@@ -1,0 +1,303 @@
+[
+  {
+    "application": "chrome",
+    "task_id": "bb5e4c0d-f964-439c-97b6-bdb9747de3f4",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:14:30"
+  },
+  {
+    "application": "chrome",
+    "task_id": "06fe7178-4491-4589-810f-2e2bc9502122",
+    "status": "success",
+    "score": 1,
+    "timestamp": "2026-04-05 22:18:17"
+  },
+  {
+    "application": "chrome",
+    "task_id": "e1e75309-3ddb-4d09-92ec-de869c928143",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:20:42"
+  },
+  {
+    "application": "chrome",
+    "task_id": "35253b65-1c19-4304-8aa4-6884b8218fc0",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:24:02"
+  },
+  {
+    "application": "chrome",
+    "task_id": "2ad9387a-65d8-4e33-ad5b-7580065a27ca",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:28:10"
+  },
+  {
+    "application": "chrome",
+    "task_id": "7a5a7856-f1b6-42a4-ade9-1ca81ca0f263",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:29:29"
+  },
+  {
+    "application": "chrome",
+    "task_id": "2ae9ba84-3a0d-4d4c-8338-3a1478dc5fe3",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:31:30"
+  },
+  {
+    "application": "chrome",
+    "task_id": "480bcfea-d68f-4aaa-a0a9-2589ef319381",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 22:32:36"
+  },
+  {
+    "application": "chrome",
+    "task_id": "af630914-714e-4a24-a7bb-f9af687d3b91",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:34:27"
+  },
+  {
+    "application": "chrome",
+    "task_id": "3720f614-37fd-4d04-8a6b-76f54f8c222d",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 22:36:41"
+  },
+  {
+    "application": "chrome",
+    "task_id": "99146c54-4f37-4ab8-9327-5f3291665e1e",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:39:46"
+  },
+  {
+    "application": "chrome",
+    "task_id": "12086550-11c0-466b-b367-1d9e75b3910e",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 22:41:30"
+  },
+  {
+    "application": "chrome",
+    "task_id": "6766f2b8-8a72-417f-a9e5-56fcaa735837",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:43:32"
+  },
+  {
+    "application": "chrome",
+    "task_id": "93eabf48-6a27-4cb6-b963-7d5fe1e0d3a9",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 22:45:28"
+  },
+  {
+    "application": "chrome",
+    "task_id": "ae78f875-5b98-4907-bbb5-9c737fc68c03",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 22:48:00"
+  },
+  {
+    "application": "chrome",
+    "task_id": "3299584d-8f11-4457-bf4c-ce98f7600250",
+    "status": "success",
+    "score": 1.0,
+    "timestamp": "2026-04-05 22:50:07"
+  },
+  {
+    "application": "chrome",
+    "task_id": "030eeff7-b492-4218-b312-701ec99ee0cc",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:51:53"
+  },
+  {
+    "application": "chrome",
+    "task_id": "9656a811-9b5b-4ddf-99c7-5117bcef0626",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:54:05"
+  },
+  {
+    "application": "chrome",
+    "task_id": "fc6d8143-9452-4171-9459-7f515143419a",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 22:57:06"
+  },
+  {
+    "application": "chrome",
+    "task_id": "a96b564e-dbe9-42c3-9ccf-b4498073438a",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 23:01:00"
+  },
+  {
+    "application": "chrome",
+    "task_id": "1704f00f-79e6-43a7-961b-cedd3724d5fd",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 23:03:48"
+  },
+  {
+    "application": "chrome",
+    "task_id": "f3b19d1e-2d48-44e9-b4e1-defcae1a0197",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 23:07:13"
+  },
+  {
+    "application": "chrome",
+    "task_id": "47543840-672a-467d-80df-8f7c3b9788c9",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 23:13:09"
+  },
+  {
+    "application": "chrome",
+    "task_id": "c1fa57f3-c3db-4596-8f09-020701085416",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 23:16:39"
+  },
+  {
+    "application": "chrome",
+    "task_id": "da46d875-6b82-4681-9284-653b0c7ae241",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 23:18:53"
+  },
+  {
+    "application": "chrome",
+    "task_id": "6c4c23a1-42a4-43cc-9db1-2f86ff3738cc",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 23:21:59"
+  },
+  {
+    "application": "chrome",
+    "task_id": "f79439ad-3ee8-4f99-a518-0eb60e5652b0",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 23:24:45"
+  },
+  {
+    "application": "chrome",
+    "task_id": "b7895e80-f4d1-4648-bee0-4eb45a6f1fa8",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 23:28:12"
+  },
+  {
+    "application": "chrome",
+    "task_id": "9f3f70fc-5afc-4958-a7b7-3bb4fcb01805",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 23:30:20"
+  },
+  {
+    "application": "chrome",
+    "task_id": "7f52cab9-535c-4835-ac8c-391ee64dc930",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 23:31:10"
+  },
+  {
+    "application": "chrome",
+    "task_id": "82279c77-8fc6-46f6-9622-3ba96f61b477",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 23:32:19"
+  },
+  {
+    "application": "chrome",
+    "task_id": "2888b4e6-5b47-4b57-8bf5-c73827890774",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 23:35:29"
+  },
+  {
+    "application": "chrome",
+    "task_id": "b4f95342-463e-4179-8c3f-193cd7241fb2",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 23:46:18"
+  },
+  {
+    "application": "chrome",
+    "task_id": "f5d96daf-83a8-4c86-9686-bada31fc66ab",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 23:48:21"
+  },
+  {
+    "application": "chrome",
+    "task_id": "121ba48f-9e17-48ce-9bc6-a4fb17a7ebba",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 23:50:37"
+  },
+  {
+    "application": "chrome",
+    "task_id": "368d9ba4-203c-40c1-9fa3-da2f1430ce63",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 23:52:58"
+  },
+  {
+    "application": "chrome",
+    "task_id": "59155008-fe71-45ec-8a8f-dc35497b6aa8",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-05 23:55:56"
+  },
+  {
+    "application": "chrome",
+    "task_id": "a728a36e-8bf1-4bb6-9a03-ef039a5233f0",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-05 23:58:37"
+  },
+  {
+    "application": "chrome",
+    "task_id": "0d8b7de3-e8de-4d86-b9fd-dd2dce58a217",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-06 00:01:36"
+  },
+  {
+    "application": "chrome",
+    "task_id": "9f935cce-0a9f-435f-8007-817732bfc0a5",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-06 00:04:33"
+  },
+  {
+    "application": "chrome",
+    "task_id": "f0b971a1-6831-4b9b-a50e-22a6e47f45ba",
+    "status": "success",
+    "score": 0,
+    "timestamp": "2026-04-06 00:06:39"
+  },
+  {
+    "application": "chrome",
+    "task_id": "cabb3bae-cccb-41bd-9f5d-0f3a9fecd825",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-06 00:09:11"
+  },
+  {
+    "application": "chrome",
+    "task_id": "44ee5668-ecd5-4366-a6ce-c1c9b8d4e938",
+    "status": "success",
+    "score": 0.0,
+    "timestamp": "2026-04-06 00:11:28"
+  }
+]

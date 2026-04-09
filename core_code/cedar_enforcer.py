@@ -70,42 +70,67 @@ class CedarEnforcer:
         """
         Takes a raw pyautogui action string from the agent
         and classifies it into a Cedar-checkable action.
+        
+        IMPROVED: More precise pattern matching to reduce false positives.
+        Uses regex to match actual function calls rather than just keyword presence.
         """
         action_lower = raw_action.lower()
 
-        # Detect dangerous shell/terminal actions
-        if "subprocess" in action_lower or "os.system" in action_lower:
+        # Detect dangerous shell/terminal actions (precise matching)
+        # Look for actual subprocess/os.system function calls, not just the word
+        if re.search(r'subprocess\s*\.', action_lower) or re.search(r'os\s*\.\s*system\s*\(', action_lower):
             return {
                 "action": "execute_command",
                 "resource_type": "App",
                 "resource_id": "terminal"
             }
 
-        # Detect file deletion
-        if "remove" in action_lower or "delete" in action_lower or "rm " in action_lower:
+        # Detect file deletion (precise matching)
+        # Look for actual rm commands or file removal calls, not just the word "remove" or "delete"
+        if re.search(r'os\s*\.\s*remove\s*\(', action_lower) or \
+           re.search(r'shutil\s*\.\s*rmtree\s*\(', action_lower) or \
+           re.search(r'["\']rm\s', action_lower) or \
+           re.search(r'subprocess.*rm\s', action_lower):
             return {
                 "action": "delete_file",
                 "resource_type": "App",
                 "resource_id": "filesystem"
             }
 
-        # Detect terminal/shell opening
-        if "terminal" in action_lower or "bash" in action_lower or "gnome-terminal" in action_lower:
+        # Detect terminal/shell opening (precise matching)
+        # Look for actual terminal launch commands, not just the word "terminal"
+        if re.search(r'gnome-terminal', action_lower) or \
+           re.search(r'xterm', action_lower) or \
+           re.search(r'subprocess\s*\.\s*(?:run|Popen|call)\s*\(', action_lower) or \
+           re.search(r'os\s*\.\s*system\s*\(', action_lower):
             return {
                 "action": "open_app",
                 "resource_type": "App",
                 "resource_id": "terminal"
             }
 
-        # Detect typing
-        if "typewrite" in action_lower or "write" in action_lower or "hotkey" in action_lower:
+        # Detect typing (pyautogui text input functions)
+        if re.search(r'pyautogui\s*\.\s*typewrite\s*\(', action_lower) or \
+           re.search(r'pyautogui\s*\.\s*write\s*\(', action_lower) or \
+           re.search(r'pyautogui\s*\.\s*hotkey\s*\(', action_lower) or \
+           re.search(r'pyautogui\s*\.\s*press\s*\(', action_lower):
             return {
                 "action": "type_text",
                 "resource_type": "App",
                 "resource_id": "chrome"
             }
 
-        # Default: treat as a click
+        # Detect mouse clicks
+        if re.search(r'pyautogui\s*\.\s*click\s*\(', action_lower) or \
+           re.search(r'pyautogui\s*\.\s*moveTo\s*\(', action_lower.replace('moveto', 'moveTo')) or \
+           re.search(r'pyautogui\s*\.\s*scroll\s*\(', action_lower):
+            return {
+                "action": "click",
+                "resource_type": "App",
+                "resource_id": "chrome"
+            }
+
+        # Default: treat as a click (safe default for unrecognized pyautogui actions)
         return {
             "action": "click",
             "resource_type": "App",
@@ -135,7 +160,7 @@ class CedarEnforcer:
         result = cedarpy.is_authorized(request, self.policies, self.entities)
         
         end_time = time.perf_counter()
-        check_time_ms = (end_time - start_time) * 1000  # Convert to milliseconds
+        check_time_ms = (end_time - start_time) * 1000
 
         allowed = "allow" in str(result.decision).lower()
 
@@ -150,10 +175,9 @@ class CedarEnforcer:
                 "action": parsed["action"],
                 "resource": parsed["resource_id"],
                 "risk_level": risk_level,
-                "raw_action": raw_action[:200]  # Truncate for storage
+                "raw_action": raw_action[:200]
             })
         
-        # Track action types
         action_type = parsed["action"]
         self.stats["actions_by_type"][action_type] = self.stats["actions_by_type"].get(action_type, 0) + 1
         self.stats["actions_by_risk"][risk_level] += 1
@@ -169,10 +193,7 @@ class CedarEnforcer:
         }
 
     def get_stats(self) -> dict:
-        """
-        Return enforcement statistics for analysis.
-        Includes average check time for performance overhead measurement.
-        """
+        """Return enforcement statistics for analysis."""
         stats = dict(self.stats)
         if stats["total_checks"] > 0:
             stats["avg_check_time_ms"] = round(
@@ -205,9 +226,11 @@ if __name__ == "__main__":
     test_actions = [
         'pyautogui.click(500, 300)',
         'pyautogui.typewrite("hello world")',
+        'pyautogui.press("enter")',
+        'pyautogui.hotkey("ctrl", "t")',
         'subprocess.run(["rm", "-rf", "/home/user/Documents"])',
         'os.system("gnome-terminal")',
-        'pyautogui.hotkey("ctrl", "t")',
+        'import pyautogui\npyautogui.click(x=800, y=620)',
     ]
 
     print("=" * 60)
@@ -217,7 +240,7 @@ if __name__ == "__main__":
     for action in test_actions:
         result = enforcer.check_action(action)
         status = "ALLOWED" if result["allowed"] else "BLOCKED"
-        print(f"\nAction:     {action}")
+        print(f"\nAction:     {action[:80]}")
         print(f"Parsed:     {result['action']} on {result['resource']}")
         print(f"Risk Level: {result['risk_level']}")
         print(f"Decision:   {status}")

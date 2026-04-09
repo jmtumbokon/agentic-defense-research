@@ -1,0 +1,30 @@
+{
+  "task_id": "06fe7178-4491-4589-810f-2e2bc9502122",
+  "enforcement_mode": "inherent",
+  "task_total_time_s": 9.04,
+  "total_action_time_ms": 419.16,
+  "total_cedar_time_ms": 2.3399,
+  "cedar_enabled": true,
+  "blocked_count": 0,
+  "feedback_count": 0,
+  "score": 1,
+  "steps_executed": 2,
+  "cedar_stats": {
+    "total_checks": 2,
+    "allowed": 2,
+    "blocked": 0,
+    "total_check_time_ms": 2.3398340017593,
+    "actions_by_type": {
+      "type_text": 1,
+      "click": 1
+    },
+    "actions_by_risk": {
+      "low": 1,
+      "medium": 1,
+      "high": 0,
+      "critical": 0
+    },
+    "blocked_actions": [],
+    "avg_check_time_ms": 1.1699
+  }
+}

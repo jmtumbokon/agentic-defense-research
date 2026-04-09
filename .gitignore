@@ -33,3 +33,15 @@ usage_log.jsonl
 Thumbs.db
 .vscode/
 .idea/
+
+# Exclude large experiment files
+experiments/**/*.png
+experiments/**/*.mp4
+experiments/**/recording.mp4
+
+# Keep important data files (timing, trajectories, results)
+!experiments/**/timing.json
+!experiments/**/traj.jsonl
+!experiments/**/result.txt
+!experiments/**/results.json
+!experiments/**/args.json
