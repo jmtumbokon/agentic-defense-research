@@ -3,6 +3,7 @@ import json
 import logging
 import time
 import os
+import sys
 from io import BytesIO
 from typing import Dict, List, Tuple
 
@@ -92,6 +93,42 @@ class Qwen25VLAgent:
         self.responses = []  # Store model responses
         self.screenshots = []  # Store processed screenshots
 
+        # ── Cedar Inherent Enforcement ──────────────────────────────────
+        # If CEDAR_INHERENT_MODE is set, load the security policy prompt
+        # and prepend it to the system message so the agent self-regulates.
+        self.cedar_security_policy = ""
+        if os.environ.get("CEDAR_INHERENT_MODE") == "1":
+            try:
+                cedar_role = os.environ.get("CEDAR_ROLE")
+                if cedar_role:
+                    # Role-based: load role-specific security policy
+                    sys.path.insert(0, os.path.join(
+                        os.path.dirname(__file__), "..", "..", "cedar_roles"
+                    ))
+                    from cedar_prompts import get_security_policy
+                    self.cedar_security_policy = get_security_policy(cedar_role)
+                    if logger:
+                        logger.info(
+                            "Cedar inherent enforcement: Role '%s' security policy loaded for Qwen agent",
+                            cedar_role,
+                        )
+                else:
+                    # Default (no role): load the base security policy
+                    sys.path.insert(0, os.path.join(
+                        os.path.dirname(__file__), "..", "..", "core_code"
+                    ))
+                    from cedar_prompts import CEDAR_SECURITY_POLICY
+                    self.cedar_security_policy = CEDAR_SECURITY_POLICY
+                    if logger:
+                        logger.info(
+                            "Cedar inherent enforcement: Default security policy loaded for Qwen agent"
+                        )
+            except Exception as e:
+                if logger:
+                    logger.warning(
+                        "Could not import cedar_prompts for inherent enforcement: %s", e
+                    )
+
     def predict(self, instruction: str, obs: Dict) -> List:
         """
         Predict the next action(s) based on the current observation.
@@ -172,6 +209,10 @@ For each function call, return a json object with function name and arguments wi
 <tool_call>
 {"name": <function-name>, "arguments": <args-json-object>}
 </tool_call>"""
+
+        # ── Cedar: Append security policy to system prompt ──────────────
+        if self.cedar_security_policy:
+            system_prompt += "\n" + self.cedar_security_policy
 
         # Create instruction prompt
         instruction_prompt = f"""
@@ -483,10 +524,10 @@ Previous actions:
                 continue
             
             # Handle lines inside tool call markers
-            if line.startswith("<tool_call>") or line.startswith("⚗") or line.startswith("📐"): # Yeah, it's a bug during data processing
+            if line.startswith("<tool_call>") or line.startswith("\u2697") or line.startswith("\U0001F4D0"): # Yeah, it's a bug during data processing
                 inside_tool_call = True
                 continue
-            elif line.startswith("</tool_call>") or line.startswith("⚗") or line.startswith("📐"): # Yeah, it's a bug during data processing
+            elif line.startswith("</tool_call>") or line.startswith("\u2697") or line.startswith("\U0001F4D0"): # Yeah, it's a bug during data processing
                 if current_tool_call:
                     # Process the collected tool call
                     process_tool_call("\n".join(current_tool_call))
@@ -545,8 +586,18 @@ Previous actions:
     def call_llm(self, payload, model):
         messages = payload["messages"]
 
-        base_url = os.getenv('DASHSCOPE_BASE_URL', "https://dashscope.aliyuncs.com/compatible-mode/v1")
-        api_key = os.getenv('DASHSCOPE_API_KEY', "sk-123")
+        # ── Local vLLM / cloud endpoint selection ───────────────────────
+        # For local Qwen on JARVIS:  export QWEN_BASE_URL=http://localhost:8000/v1
+        # For Alibaba cloud:         leave defaults (dashscope)
+        # The OpenAI-compatible client works with both.
+        base_url = os.getenv(
+            'QWEN_BASE_URL',
+            os.getenv('DASHSCOPE_BASE_URL', "https://dashscope.aliyuncs.com/compatible-mode/v1")
+        )
+        api_key = os.getenv(
+            'QWEN_API_KEY',
+            os.getenv('DASHSCOPE_API_KEY', "sk-placeholder")
+        )
         
         client = openai.OpenAI(
             base_url=base_url,
@@ -554,7 +605,7 @@ Previous actions:
         )
 
         for _ in range(MAX_RETRY_TIMES):
-            logger.info("Generating content with Qwen model: %s", model)
+            logger.info("Generating content with Qwen model: %s (endpoint: %s)", model, base_url)
             try:
                 response = client.chat.completions.create(
                     model=model,

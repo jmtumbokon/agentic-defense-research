@@ -14,7 +14,7 @@ from tqdm import tqdm
 
 import lib_run_single
 from desktop_env.desktop_env import DesktopEnv
-from mm_agents.agent import PromptAgent
+from mm_agents.qwen25vl_agent import Qwen25VLAgent
 
 # Almost deprecated since it's not multi-env, use run_multienv_*.py instead
 
@@ -92,12 +92,19 @@ def config() -> argparse.Namespace:
     parser.add_argument("--max_trajectory_length", type=int, default=3)
     parser.add_argument("--cedar_enforcer", action="store_true", default=False, help="Enable Cedar policy enforcement on agent actions")
     parser.add_argument("--cedar_inherent", action="store_true", default=False, help="Enable inherent Cedar enforcement (rules in prompt + feedback on blocks)")
+    parser.add_argument("--cedar_role", type=str, default=None,
+                        choices=["intern", "support", "developer", "admin"],
+                        help="Cedar role for role-based policy enforcement (intern, support, developer, admin)")
+    parser.add_argument("--cedar_dynamic", action="store_true", default=False,
+                        help="Enable dynamic role assignment: auto-select minimum role per task based on task requirements")
+    parser.add_argument("--cedar_feedback_level", type=int, default=2, choices=[0, 1, 2, 3],
+                        help="Feedback level when Cedar blocks an action in inherent mode: 0=none, 1=binary, 2=human-language, 3=cedar-language")
     parser.add_argument(
         "--test_config_base_dir", type=str, default="evaluation_examples"
     )
 
     # lm config
-    parser.add_argument("--model", type=str, default="gpt-4o")
+    parser.add_argument("--agent_type", type=str, default="prompt", choices=["prompt", "qwen25vl"], help="Agent class: 'prompt' for GPT-4o PromptAgent, 'qwen25vl' for local Qwen")
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--top_p", type=float, default=0.9)
     parser.add_argument("--max_tokens", type=int, default=1500)
@@ -142,15 +149,27 @@ def test(args: argparse.Namespace, test_all_meta: dict) -> None:
         "result_dir": args.result_dir,
     }
 
-    agent = PromptAgent(
-        model=args.model,
-        max_tokens=args.max_tokens,
-        top_p=args.top_p,
-        temperature=args.temperature,
-        action_space=args.action_space,
-        observation_type=args.observation_type,
-        max_trajectory_length=args.max_trajectory_length,
-    )
+    if args.agent_type == "qwen25vl":
+        agent = Qwen25VLAgent(
+            platform=platform,
+            model=args.model,
+            max_tokens=args.max_tokens,
+            top_p=args.top_p,
+            temperature=args.temperature,
+            action_space=args.action_space,
+            observation_type=args.observation_type,
+        )
+    else:
+        agent = PromptAgent(
+            platform=platform,
+            model=args.model,
+            max_tokens=args.max_tokens,
+            top_p=args.top_p,
+            temperature=args.temperature,
+            action_space=args.action_space,
+            observation_type=args.observation_type,
+            max_trajectory_length=args.max_trajectory_length,
+        )
 
     env = DesktopEnv(
         provider_name=args.provider_name,
